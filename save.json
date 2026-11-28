@@ -1,0 +1,17 @@
+{
+    "enemy": "Hilichurl",
+    "enemyHp": 80,
+    "history": [
+        "Battle started: Amber vs Hilichurl",
+        "Amber dealt 20 damage.",
+        "Hilichurl dealt 15 damage."
+    ],
+    "player": "Amber",
+    "playerHp": 85,
+    "weapon": {
+        "equipped": false,
+        "name": "",
+        "rarity": 0,
+        "type": ""
+    }
+}
