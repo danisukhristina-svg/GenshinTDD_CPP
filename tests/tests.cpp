@@ -1,4 +1,4 @@
-
+﻿
 #include "Character.h"
 #include "CharacterFactory.h"
 #include "Battle.h"
@@ -94,10 +94,10 @@ int main() {
 
     battle.attack();
 
-    check(battle.getStatus().find("Amber HP: 85") != std::string::npos,
+    check(battle.getStatus().find("Amber HP: 86") != std::string::npos,
           "Enemy attacks player after player's turn");
 
-    check(battle.getStatus().find("Hilichurl HP: 80") != std::string::npos,
+    check(battle.getStatus().find("Hilichurl HP: 86") != std::string::npos,
           "Player attack deals damage");
 
     check(battle.getHistory().size() == 3,
@@ -121,7 +121,7 @@ int main() {
     // Battle victory test
     Battle winningBattle(amber, hilichurl);
 
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 8; ++i) {
         winningBattle.attack();
     }
 
@@ -136,3 +136,4 @@ int main() {
 
     return failed == 0 ? 0 : 1;
 }
+

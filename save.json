@@ -1,17 +1,33 @@
 {
     "enemy": "Hilichurl",
-    "enemyHp": 80,
+    "enemyHp": 86,
+    "enemyStats": {
+        "armor": 5,
+        "damage": 20,
+        "health": 100,
+        "resist": 10.0
+    },
     "history": [
         "Battle started: Amber vs Hilichurl",
-        "Amber dealt 20 damage.",
-        "Hilichurl dealt 15 damage."
+        "Amber dealt 14 damage.",
+        "Hilichurl dealt 14 damage."
     ],
     "player": "Amber",
-    "playerHp": 85,
+    "playerHp": 86,
+    "playerStats": {
+        "armor": 5,
+        "damage": 20,
+        "health": 100,
+        "resist": 10.0
+    },
     "weapon": {
+        "baseAttack": 0,
         "equipped": false,
         "name": "",
+        "passiveDescription": "",
+        "passiveName": "",
         "rarity": 0,
+        "subStat": "",
         "type": ""
     }
 }

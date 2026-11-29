@@ -1,5 +1,4 @@
-
-#pragma once
+﻿#pragma once
 
 #include <string>
 #include <vector>
@@ -22,7 +21,14 @@ public:
     Weapon equippedWeapon;
     bool hasWeapon = false;
 
+    // Battle statistics
+    int health = 100;
+    int damage = 20;
+    int armor = 5;
+    double resist = 10.0;
+
     Character() = default;
+
     explicit Character(const std::string& characterName)
         : name(characterName) {}
 
