@@ -1,10 +1,11 @@
 ﻿#include "Battle.h"
+
 #include <algorithm>
 #include <cmath>
 #include <sstream>
 #include <fstream>
-#include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
 
@@ -18,27 +19,85 @@ namespace {
         }
 
         int afterArmor = std::max(0, attackPower - defender.armor);
-
         double resistance = std::clamp(defender.resist, 0.0, 100.0);
 
-        double finalDamage =
-            afterArmor * (1.0 - resistance / 100.0);
-
-        return static_cast<int>(std::round(finalDamage));
+        return static_cast<int>(
+            std::round(afterArmor * (1.0 - resistance / 100.0))
+        );
     }
 
-    void saveStats(json& data, const Character& character) {
-        data["health"] = character.health;
-        data["damage"] = character.damage;
-        data["armor"] = character.armor;
-        data["resist"] = character.resist;
+    json characterToJson(const Character& c) {
+        json data;
+
+        data["name"] = c.name;
+        data["vision"] = c.vision;
+        data["weaponType"] = c.weaponType;
+        data["nation"] = c.nation;
+        data["affiliation"] = c.affiliation;
+        data["rarity"] = c.rarity;
+        data["constellation"] = c.constellation;
+        data["birthday"] = c.birthday;
+        data["description"] = c.description;
+        data["abilities"] = c.abilities;
+
+        data["health"] = c.health;
+        data["damage"] = c.damage;
+        data["armor"] = c.armor;
+        data["resist"] = c.resist;
+
+        data["hasWeapon"] = c.hasWeapon;
+
+        data["weapon"] = {
+            {"name", c.equippedWeapon.name},
+            {"type", c.equippedWeapon.type},
+            {"rarity", c.equippedWeapon.rarity},
+            {"baseAttack", c.equippedWeapon.baseAttack},
+            {"subStat", c.equippedWeapon.subStat},
+            {"passiveName", c.equippedWeapon.passiveName},
+            {"passiveDescription", c.equippedWeapon.passiveDescription}
+        };
+
+        return data;
     }
 
-    void loadStats(const json& data, Character& character) {
-        character.health = data.value("health", 100);
-        character.damage = data.value("damage", 20);
-        character.armor = data.value("armor", 5);
-        character.resist = data.value("resist", 10.0);
+    Character characterFromJson(const json& data) {
+        Character c(data.value("name", "Unknown"));
+
+        c.vision = data.value("vision", "");
+        c.weaponType = data.value("weaponType", "");
+        c.nation = data.value("nation", "");
+        c.affiliation = data.value("affiliation", "");
+        c.rarity = data.value("rarity", "");
+        c.constellation = data.value("constellation", "");
+        c.birthday = data.value("birthday", "");
+        c.description = data.value("description", "");
+
+        c.abilities = data.value(
+            "abilities", std::vector<std::string>{}
+        );
+
+        c.health = data.value("health", 100);
+        c.damage = data.value("damage", 20);
+        c.armor = data.value("armor", 5);
+        c.resist = data.value("resist", 10.0);
+
+        if (data.value("hasWeapon", false) && data.contains("weapon")) {
+            const auto& w = data["weapon"];
+
+            Weapon weapon;
+            weapon.name = w.value("name", "");
+            weapon.type = w.value("type", "");
+            weapon.rarity = w.value("rarity", 0);
+            weapon.baseAttack = w.value("baseAttack", 0);
+            weapon.subStat = w.value("subStat", "");
+            weapon.passiveName = w.value("passiveName", "");
+            weapon.passiveDescription =
+                w.value("passiveDescription", "");
+
+            c.equip(weapon);
+        }
+
+        return c;
     }
 }
 
@@ -47,19 +106,20 @@ Battle::Battle(Character player, Character enemy)
     playerHp_ = std::max(1, player_.health);
     enemyHp_ = std::max(1, enemy_.health);
 
-    history_.push_back("Battle started: " + player_.name +
-                       " vs " + enemy_.name);
+    history_.push_back(
+        "Battle started: " + player_.name + " vs " + enemy_.name
+    );
 }
 
 void Battle::attack() {
     if (isFinished()) return;
 
     int damage = calculateDamage(player_, enemy_);
-
     enemyHp_ = std::max(0, enemyHp_ - damage);
 
-    history_.push_back(player_.name + " dealt " +
-                       std::to_string(damage) + " damage.");
+    history_.push_back(
+        player_.name + " dealt " + std::to_string(damage) + " damage."
+    );
 
     if (!isFinished()) {
         enemyTurn();
@@ -70,11 +130,11 @@ void Battle::enemyTurn() {
     if (isFinished()) return;
 
     int damage = calculateDamage(enemy_, player_);
-
     playerHp_ = std::max(0, playerHp_ - damage);
 
-    history_.push_back(enemy_.name + " dealt " +
-                       std::to_string(damage) + " damage.");
+    history_.push_back(
+        enemy_.name + " dealt " + std::to_string(damage) + " damage."
+    );
 }
 
 bool Battle::isFinished() const {
@@ -97,28 +157,18 @@ const std::vector<std::string>& Battle::getHistory() const {
     return history_;
 }
 
+const Character& Battle::getPlayerCharacter() const {
+    return player_;
+}
+
 void Battle::save(const std::string& filename) const {
     json data;
 
-    data["player"] = player_.name;
-    data["enemy"] = enemy_.name;
+    data["player"] = characterToJson(player_);
+    data["enemy"] = characterToJson(enemy_);
     data["playerHp"] = playerHp_;
     data["enemyHp"] = enemyHp_;
     data["history"] = history_;
-
-    saveStats(data["playerStats"], player_);
-    saveStats(data["enemyStats"], enemy_);
-
-    data["weapon"] = {
-        {"equipped", player_.hasWeapon},
-        {"name", player_.equippedWeapon.name},
-        {"type", player_.equippedWeapon.type},
-        {"rarity", player_.equippedWeapon.rarity},
-        {"baseAttack", player_.equippedWeapon.baseAttack},
-        {"subStat", player_.equippedWeapon.subStat},
-        {"passiveName", player_.equippedWeapon.passiveName},
-        {"passiveDescription", player_.equippedWeapon.passiveDescription}
-    };
 
     std::ofstream file(filename);
 
@@ -139,39 +189,17 @@ Battle Battle::load(const std::string& filename) {
     json data;
     file >> data;
 
-    Character player(data.at("player").get<std::string>());
-    Character enemy(data.at("enemy").get<std::string>());
-
-    if (data.contains("playerStats")) {
-        loadStats(data["playerStats"], player);
-    }
-
-    if (data.contains("enemyStats")) {
-        loadStats(data["enemyStats"], enemy);
-    }
-
-    if (data.contains("weapon") &&
-        data["weapon"].value("equipped", false)) {
-        Weapon weapon;
-
-        weapon.name = data["weapon"].value("name", "");
-        weapon.type = data["weapon"].value("type", "");
-        weapon.rarity = data["weapon"].value("rarity", 0);
-        weapon.baseAttack = data["weapon"].value("baseAttack", 0);
-        weapon.subStat = data["weapon"].value("subStat", "");
-        weapon.passiveName = data["weapon"].value("passiveName", "");
-        weapon.passiveDescription =
-            data["weapon"].value("passiveDescription", "");
-
-        player.equip(weapon);
-    }
+    Character player = characterFromJson(data.at("player"));
+    Character enemy = characterFromJson(data.at("enemy"));
 
     Battle battle(player, enemy);
 
-    battle.playerHp_ = data.at("playerHp").get<int>();
-    battle.enemyHp_ = data.at("enemyHp").get<int>();
-    battle.history_ =
-        data.at("history").get<std::vector<std::string>>();
+    battle.playerHp_ = data.value("playerHp", 100);
+    battle.enemyHp_ = data.value("enemyHp", 100);
+
+    battle.history_ = data.value(
+        "history", std::vector<std::string>{}
+    );
 
     return battle;
 }

@@ -1,10 +1,11 @@
+﻿#include "CommandProcessor.h"
 
-#include "CommandProcessor.h"
 #include <iostream>
 #include <sstream>
 #include <algorithm>
 #include <cctype>
 #include <utility>
+#include <fstream>
 
 CommandProcessor::CommandProcessor(ApiClient client)
     : api_(std::move(client)) {}
@@ -28,6 +29,29 @@ void CommandProcessor::printHelp(std::ostream& out) const {
 
 void CommandProcessor::run(std::istream& input, std::ostream& output) {
     output << "Genshin Impact database (TDD / C++). Type 'help'.\n";
+
+    // Automatically load the previous save.
+    std::ifstream saveFile("save.json");
+
+    if (saveFile.good()) {
+        saveFile.close();
+
+        try {
+            battle_ = std::make_unique<Battle>(
+                Battle::load("save.json")
+            );
+
+            character_ = battle_->getPlayerCharacter();
+            hasCharacter_ = true;
+
+            output << "Previous game loaded automatically.\n";
+            output << battle_->getStatus() << '\n';
+        }
+        catch (const std::exception& e) {
+            output << "Could not load previous save: "
+                   << e.what() << '\n';
+        }
+    }
 
     std::string line;
 
@@ -176,18 +200,12 @@ void CommandProcessor::run(std::istream& input, std::ostream& output) {
             }
             else if (line == "load") {
                 battle_ = std::make_unique<Battle>(
-                    Battle::load("save.json"));
-
-                character_ = Character(
-                    battle_->getHistory().empty()
-                        ? "Unknown"
-                        : battle_->getHistory()[0].substr(
-                            15,
-                            battle_->getHistory()[0].find(" vs ") - 15
-                        )
+                    Battle::load("save.json")
                 );
 
+                character_ = battle_->getPlayerCharacter();
                 hasCharacter_ = true;
+
                 output << "Game loaded successfully.\n";
                 output << battle_->getStatus() << '\n';
             }

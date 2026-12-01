@@ -34,3 +34,12 @@ add_executable(genshin_tests tests/tests.cpp)
 target_link_libraries(genshin_tests PRIVATE genshin_core)
 
 add_test(NAME GenshinTests COMMAND genshin_tests)
+# Graphical Windows application
+if(WIN32)
+    add_executable(genshin_gui WIN32 src/gui.cpp)
+    target_link_libraries(genshin_gui PRIVATE
+        genshin_core
+        user32
+        gdi32
+    )
+endif()

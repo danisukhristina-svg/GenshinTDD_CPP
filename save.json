@@ -1,33 +1,61 @@
 {
-    "enemy": "Hilichurl",
-    "enemyHp": 86,
-    "enemyStats": {
+    "enemy": {
+        "abilities": [],
+        "affiliation": "",
         "armor": 5,
+        "birthday": "",
+        "constellation": "",
         "damage": 20,
+        "description": "",
+        "hasWeapon": false,
         "health": 100,
-        "resist": 10.0
+        "name": "Hilichurl",
+        "nation": "",
+        "rarity": "",
+        "resist": 10.0,
+        "vision": "",
+        "weapon": {
+            "baseAttack": 0,
+            "name": "",
+            "passiveDescription": "",
+            "passiveName": "",
+            "rarity": 0,
+            "subStat": "",
+            "type": ""
+        },
+        "weaponType": ""
     },
+    "enemyHp": 86,
     "history": [
         "Battle started: Amber vs Hilichurl",
         "Amber dealt 14 damage.",
         "Hilichurl dealt 14 damage."
     ],
-    "player": "Amber",
-    "playerHp": 86,
-    "playerStats": {
+    "player": {
+        "abilities": [],
+        "affiliation": "",
         "armor": 5,
+        "birthday": "",
+        "constellation": "",
         "damage": 20,
+        "description": "",
+        "hasWeapon": false,
         "health": 100,
-        "resist": 10.0
+        "name": "Amber",
+        "nation": "",
+        "rarity": "",
+        "resist": 10.0,
+        "vision": "",
+        "weapon": {
+            "baseAttack": 0,
+            "name": "",
+            "passiveDescription": "",
+            "passiveName": "",
+            "rarity": 0,
+            "subStat": "",
+            "type": ""
+        },
+        "weaponType": ""
     },
-    "weapon": {
-        "baseAttack": 0,
-        "equipped": false,
-        "name": "",
-        "passiveDescription": "",
-        "passiveName": "",
-        "rarity": 0,
-        "subStat": "",
-        "type": ""
-    }
+    "playerHp": 86
 }

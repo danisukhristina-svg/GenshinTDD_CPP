@@ -1,5 +1,4 @@
-
-#pragma once
+﻿#pragma once
 
 #include "Character.h"
 #include <string>
@@ -14,6 +13,8 @@ public:
     bool isFinished() const;
     std::string getStatus() const;
     const std::vector<std::string>& getHistory() const;
+
+    const Character& getPlayerCharacter() const;
 
     void save(const std::string& filename) const;
     static Battle load(const std::string& filename);

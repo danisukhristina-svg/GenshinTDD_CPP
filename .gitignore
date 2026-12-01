@@ -4,3 +4,4 @@ vcpkg_installed/
 .vscode/
 *.user
 *.suo
+Genshin_Release/
