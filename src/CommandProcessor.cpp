@@ -65,8 +65,16 @@ void CommandProcessor::run(std::istream& input, std::ostream& output) {
 
         try {
             if (line == "characters") {
-                for (const auto& name : api_.getCharacterNames())
-                    output << "- " << name << '\n';
+                try {
+                    for (const auto& name : api_.getCharacterNames())
+                        output << "- " << name << '\n';
+                }
+                catch (const std::exception&) {
+                    output << "API unavailable. Local character list:\n";
+                    output << "- Amber\n- Kaeya\n- Lisa\n- Barbara\n";
+                    output << "- Xiangling\n- Noelle\n- Fischl\n";
+                    output << "- Bennett\n- Xingqiu\n- Sucrose\n";
+                }
             }
             else if (line == "weapons") {
                 for (const auto& name : api_.getWeaponNames())
@@ -224,3 +232,4 @@ void CommandProcessor::run(std::istream& input, std::ostream& output) {
         }
     }
 }
+
