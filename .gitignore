@@ -5,3 +5,6 @@ vcpkg_installed/
 *.user
 *.suo
 Genshin_Release/
+
+resources/portraits/*
+!resources/portraits/README.txt

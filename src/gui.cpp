@@ -7,6 +7,8 @@
 #include "ApiClient.h"
 #include "Character.h"
 #include "Battle.h"
+#include "PortraitCache.h"
+#include <gdiplus.h>
 
 #include <string>
 #include <sstream>
@@ -24,6 +26,7 @@ bool hasCharacter = false;
 
 std::unique_ptr<Battle> battle;
 ApiClient api;
+PortraitCache portraitCache;
 
 // Перетворення UTF-8 у wide string
 std::wstring toWide(const std::string& text) {
@@ -79,6 +82,8 @@ void print(const std::string& text) {
 }
 
 // Завантаження каталогу персонажів
+void showCharacterCard(const Character& character);
+
 void showCharacters() {
     SendMessageW(characterList, LB_RESETCONTENT, 0, 0);
 
@@ -462,6 +467,23 @@ LRESULT CALLBACK WindowProcedure(
                 hasCharacter = true;
                 battle.reset();
 
+                try {
+                    player = api.getCharacter(characterName);
+                }
+                catch (...) {
+                    if (characterName == "Amber") {
+                        player.vision = "Pyro";
+                        player.weaponType = "Bow";
+                        player.nation = "Mondstadt";
+                        player.rarity = "4";
+                        player.affiliation = "Knights of Favonius";
+                        player.constellation = "Lepus";
+                        player.birthday = "August 10";
+                        player.description = "Outrider of the Knights of Favonius.";
+                    }
+                }
+
+                showCharacterCard(player);
                 print("Character selected: " + characterName);
             }
         }
@@ -527,3 +549,32 @@ int WINAPI wWinMain(
 
     return 0;
 }
+
+
+
+// Відображення інформаційної картки персонажа
+void showCharacterCard(const Character& character) {
+    print("========== CHARACTER CARD ==========");
+    print("Name: " + character.name);
+    print("Vision: " + character.vision);
+    print("Weapon: " + character.weaponType);
+    print("Nation: " + character.nation);
+    print("Rarity: " + character.rarity);
+    print("Affiliation: " + character.affiliation);
+    print("Constellation: " + character.constellation);
+    print("Birthday: " + character.birthday);
+    print("Description: " + character.description);
+
+    if (portraitCache.exists(character.name)) {
+        print("Portrait: " + portraitCache.getPath(character.name));
+    }
+    else {
+        print("Portrait is not cached yet.");
+    }
+
+    print("=====================================");
+}
+
+
+
+

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+﻿cmake_minimum_required(VERSION 3.20)
 project(GenshinTDD_CPP LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -11,6 +11,7 @@ find_package(cpr CONFIG REQUIRED)
 
 add_library(genshin_core
     src/ApiClient.cpp
+    src/PortraitCache.cpp
     src/Character.cpp
     src/Battle.cpp
     src/CharacterFactory.cpp
@@ -41,5 +42,8 @@ if(WIN32)
         genshin_core
         user32
         gdi32
+        gdiplus
     )
 endif()
+
+
